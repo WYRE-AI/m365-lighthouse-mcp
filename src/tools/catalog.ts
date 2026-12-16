@@ -3,10 +3,12 @@
  * Upstream: https://graph.microsoft.com/beta/tenantRelationships/managedTenants/...
  * Scope: ManagedTenants.Read.All (delegated). No write/update/action tools.
  *
- * Runtime tier is `read` for every tool until Jev classifies the catalog
- * (m365-lighthouse-jev-tiers.json). Never default unclassified tools to admin.
+ * Runtime ToolDef.tier matches TypeSafe jev-latest ratings in
+ * m365-lighthouse-jev-tiers.json (classified 2026-12-16). Tools remain
+ * Graph GET-only; `admin` means sensitive read posture, not write access.
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
+import type { ToolTier } from '../config.js';
 import { graphGet, type QueryPairs } from '../client.js';
 import { ArgumentError } from '../types.js';
 import type { ToolArgs, ToolDef } from './types.js';
@@ -100,9 +102,10 @@ function listTool(
   relationship: string,
   description: string,
   path: string,
+  tier: ToolTier = 'read',
 ): ToolDef {
   return {
-    tier: 'read',
+    tier,
     tool: {
       name,
       description: `${description}${BETA_CAVEAT} Graph: GET .../managedTenants/${relationship}`,
@@ -178,6 +181,7 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'myRoles',
     'List role assignments for the signed-in user across managed tenants.',
     '/myRoles',
+    'admin',
   ),
   listTool('lighthouse_list_tenant_usage', 'tenantUsage', 'List tenant usage across managed tenants.', '/tenantUsage'),
   listTool(
@@ -185,24 +189,28 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'aggregatedPolicyCompliances',
     'List aggregated device compliance policy views across managed tenants.',
     '/aggregatedPolicyCompliances',
+    'admin',
   ),
   listTool(
     'lighthouse_list_device_compliance_setting_summaries',
     'deviceCompliancePolicySettingStateSummaries',
     'List device compliance policy setting state summaries across managed tenants.',
     '/deviceCompliancePolicySettingStateSummaries',
+    'admin',
   ),
   listTool(
     'lighthouse_list_managed_device_compliances',
     'managedDeviceCompliances',
     'List managed device compliance across managed tenants.',
     '/managedDeviceCompliances',
+    'admin',
   ),
   listTool(
     'lighthouse_list_managed_device_compliance_trends',
     'managedDeviceComplianceTrends',
     'List managed device compliance trends across managed tenants.',
     '/managedDeviceComplianceTrends',
+    'admin',
   ),
   listTool(
     'lighthouse_list_cloud_pc_connections',
@@ -251,30 +259,35 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'credentialUserRegistrationsSummaries',
     'List MFA/SSPR credential user registration summaries across managed tenants.',
     '/credentialUserRegistrationsSummaries',
+    'admin',
   ),
   listTool(
     'lighthouse_list_conditional_access_policy_coverages',
     'conditionalAccessPolicyCoverages',
     'List conditional access policy coverage across managed tenants.',
     '/conditionalAccessPolicyCoverages',
+    'admin',
   ),
   listTool(
     'lighthouse_list_windows_device_malware_states',
     'windowsDeviceMalwareStates',
     'List Windows device malware states across managed tenants.',
     '/windowsDeviceMalwareStates',
+    'admin',
   ),
   listTool(
     'lighthouse_list_windows_protection_states',
     'windowsProtectionStates',
     'List Windows protection states across managed tenants.',
     '/windowsProtectionStates',
+    'admin',
   ),
   listTool(
     'lighthouse_list_audit_events',
     'auditEvents',
     'List audit events across managed tenants.',
     '/auditEvents',
+    'admin',
   ),
 ];
 

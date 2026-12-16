@@ -1,14 +1,14 @@
 /**
- * v1 exposes only Graph beta managedTenants GET tools. Runtime tiers are
- * `read` until Jev classifies the catalog (see m365-lighthouse-jev-tiers.json).
- * Never default unclassified tools to admin.
+ * v1 exposes only Graph beta managedTenants GET tools. ToolDef.tier values
+ * match TypeSafe jev-latest ratings in m365-lighthouse-jev-tiers.json.
+ * `admin` is sensitive read posture only — no write/update/action tools.
  */
 export type ToolTier = 'read' | 'admin';
 
 export const ALL_TIERS: readonly ToolTier[] = ['read', 'admin'];
 
-/** Process default until Jev output is applied: read-only surface only. */
-export const DEFAULT_TIERS: readonly ToolTier[] = ['read'];
+/** Process default after Jev classification: both declared tiers. */
+export const DEFAULT_TIERS: readonly ToolTier[] = ['read', 'admin'];
 
 /** Env var holding the access token for stdio and AUTH_MODE=env. Never read in gateway mode. */
 export const ACCESS_TOKEN_ENV = 'M365_LIGHTHOUSE_ACCESS_TOKEN';

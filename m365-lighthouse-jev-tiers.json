@@ -1,206 +1,206 @@
 {
-  "pr": null,
-  "status": "pending-jev",
-  "reason": "TypeSafe / Jev was not reachable in this environment (no TYPESAFE_API_KEY available via Infisical or process env; api.typesafe.ai returned authentication_error). Tools are recorded as pending-jev and are NOT defaulted to admin. Re-run classification when TYPESAFE_API_KEY is available and update this file with Jev output.",
-  "jev_model": null,
-  "method": "single Choice question per tool (read/write/admin) over {tool_name, description, service}; not executed",
-  "design_suggestion_note": "design-docs/m365-lighthouse-managed-tenants.md suggested admin for credential/CA/malware/protection/audit reads; that suggestion was NOT applied because Jev did not rate them.",
+  "pr": "https://github.com/WYRE-AI/m365-lighthouse-mcp/pull/1",
+  "status": "classified-jev",
+  "jev_model": "jev-latest",
+  "classified_at": "2026-12-16",
+  "method": "single Choice question per tool (read/write/admin) over {tool_name, description} only; rated by an operator using TypeSafe jev-latest on 2026-12-16",
+  "design_suggestion_note": "design-docs/m365-lighthouse-managed-tenants.md suggested admin for credential/CA/malware/protection/audit reads; Jev also rated those admin, plus myRoles and the compliance list tools. Runtime ToolDef.tier matches jev_tier.",
   "tools": [
     {
       "name": "lighthouse_list_tenants",
       "description": "List tenants associated with the MSP managing entity in Microsoft 365 Lighthouse.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenants",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_get_tenant",
       "description": "Get one managed tenant by id.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenants/{tenantId}",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_tenant_groups",
       "description": "List logical groupings of managed tenants used by Lighthouse.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantGroups",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_tenant_tags",
       "description": "List tenant tags across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantTags",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_tenants_detailed_information",
       "description": "List detailed tenant-level information across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantsDetailedInformation",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_tenants_customized_information",
       "description": "List customized tenant-level information across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantsCustomizedInformation",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_my_roles",
       "description": "List role assignments for the signed-in user across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/myRoles",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_tenant_usage",
       "description": "List tenant usage across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantUsage",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_aggregated_policy_compliances",
       "description": "List aggregated device compliance policy views across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/aggregatedPolicyCompliances",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_device_compliance_setting_summaries",
       "description": "List device compliance policy setting state summaries across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/deviceCompliancePolicySettingStateSummaries",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_managed_device_compliances",
       "description": "List managed device compliance across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managedDeviceCompliances",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_managed_device_compliance_trends",
       "description": "List managed device compliance trends across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managedDeviceComplianceTrends",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_cloud_pc_connections",
       "description": "List Cloud PC connections across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcConnections",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_cloud_pc_devices",
       "description": "List Cloud PC devices across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcDevices",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_cloud_pcs_overview",
       "description": "List Cloud PC overview information across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcsOverview",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_management_templates",
       "description": "List baseline management templates across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managementTemplates",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_management_intents",
       "description": "List baseline management intents across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managementIntents",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_management_actions",
       "description": "List baseline management actions across managed tenants (read-only inventory; no apply).",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managementActions",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_management_action_deployment_statuses",
       "description": "List tenant-level management action deployment statuses across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managementActionTenantDeploymentStatuses",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev"
+      "declared_tier": "read",
+      "jev_tier": "read",
+      "jev_status": "classified-jev"
     },
     {
       "name": "lighthouse_list_credential_user_registrations_summaries",
       "description": "List MFA/SSPR credential user registration summaries across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/credentialUserRegistrationsSummaries",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev",
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev",
       "design_suggested_tier": "admin"
     },
     {
       "name": "lighthouse_list_conditional_access_policy_coverages",
       "description": "List conditional access policy coverage across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/conditionalAccessPolicyCoverages",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev",
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev",
       "design_suggested_tier": "admin"
     },
     {
       "name": "lighthouse_list_windows_device_malware_states",
       "description": "List Windows device malware states across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/windowsDeviceMalwareStates",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev",
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev",
       "design_suggested_tier": "admin"
     },
     {
       "name": "lighthouse_list_windows_protection_states",
       "description": "List Windows protection states across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/windowsProtectionStates",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev",
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev",
       "design_suggested_tier": "admin"
     },
     {
       "name": "lighthouse_list_audit_events",
       "description": "List audit events across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/auditEvents",
-      "declared_tier": "pending-jev",
-      "jev_tier": null,
-      "jev_status": "pending-jev",
+      "declared_tier": "admin",
+      "jev_tier": "admin",
+      "jev_status": "classified-jev",
       "design_suggested_tier": "admin"
     }
   ]

@@ -10,7 +10,7 @@ Proposed Conduit catalog slug: **`m365-lighthouse`**. Delegated scope: **`Manage
 
 - **24 GET tools** under `lighthouse_*` mapping 1:1 to documented managedTenants relationships / list-get operations.
 - **No write, update, or action tools** (no tag/group mutations, no management-action apply).
-- Tool tier classification is recorded in [`m365-lighthouse-jev-tiers.json`](m365-lighthouse-jev-tiers.json). Until Jev (TypeSafe) classifies them, entries are `pending-jev` and are **not** defaulted to admin.
+- Tool tier classification is recorded in [`m365-lighthouse-jev-tiers.json`](m365-lighthouse-jev-tiers.json) (`classified-jev`, TypeSafe `jev-latest`, 2026-12-16). `admin` means sensitive GET posture only — still no write tools.
 
 ## Auth
 
@@ -25,32 +25,32 @@ HTTP startup **fails closed** when `CONDUIT_S2S_SECRET` is empty, a known placeh
 
 ## Tools
 
-| Tool | Graph (beta) |
-| --- | --- |
-| `lighthouse_list_tenants` | `GET .../tenants` |
-| `lighthouse_get_tenant` | `GET .../tenants/{tenantId}` |
-| `lighthouse_list_tenant_groups` | `GET .../tenantGroups` |
-| `lighthouse_list_tenant_tags` | `GET .../tenantTags` |
-| `lighthouse_list_tenants_detailed_information` | `GET .../tenantsDetailedInformation` |
-| `lighthouse_list_tenants_customized_information` | `GET .../tenantsCustomizedInformation` |
-| `lighthouse_list_my_roles` | `GET .../myRoles` |
-| `lighthouse_list_tenant_usage` | `GET .../tenantUsage` |
-| `lighthouse_list_aggregated_policy_compliances` | `GET .../aggregatedPolicyCompliances` |
-| `lighthouse_list_device_compliance_setting_summaries` | `GET .../deviceCompliancePolicySettingStateSummaries` |
-| `lighthouse_list_managed_device_compliances` | `GET .../managedDeviceCompliances` |
-| `lighthouse_list_managed_device_compliance_trends` | `GET .../managedDeviceComplianceTrends` |
-| `lighthouse_list_cloud_pc_connections` | `GET .../cloudPcConnections` |
-| `lighthouse_list_cloud_pc_devices` | `GET .../cloudPcDevices` |
-| `lighthouse_list_cloud_pcs_overview` | `GET .../cloudPcsOverview` |
-| `lighthouse_list_management_templates` | `GET .../managementTemplates` |
-| `lighthouse_list_management_intents` | `GET .../managementIntents` |
-| `lighthouse_list_management_actions` | `GET .../managementActions` |
-| `lighthouse_list_management_action_deployment_statuses` | `GET .../managementActionTenantDeploymentStatuses` |
-| `lighthouse_list_credential_user_registrations_summaries` | `GET .../credentialUserRegistrationsSummaries` |
-| `lighthouse_list_conditional_access_policy_coverages` | `GET .../conditionalAccessPolicyCoverages` |
-| `lighthouse_list_windows_device_malware_states` | `GET .../windowsDeviceMalwareStates` |
-| `lighthouse_list_windows_protection_states` | `GET .../windowsProtectionStates` |
-| `lighthouse_list_audit_events` | `GET .../auditEvents` |
+| Tool | Tier | Graph (beta) |
+| --- | --- | --- |
+| `lighthouse_list_tenants` | read | `GET .../tenants` |
+| `lighthouse_get_tenant` | read | `GET .../tenants/{tenantId}` |
+| `lighthouse_list_tenant_groups` | read | `GET .../tenantGroups` |
+| `lighthouse_list_tenant_tags` | read | `GET .../tenantTags` |
+| `lighthouse_list_tenants_detailed_information` | read | `GET .../tenantsDetailedInformation` |
+| `lighthouse_list_tenants_customized_information` | read | `GET .../tenantsCustomizedInformation` |
+| `lighthouse_list_my_roles` | admin | `GET .../myRoles` |
+| `lighthouse_list_tenant_usage` | read | `GET .../tenantUsage` |
+| `lighthouse_list_aggregated_policy_compliances` | admin | `GET .../aggregatedPolicyCompliances` |
+| `lighthouse_list_device_compliance_setting_summaries` | admin | `GET .../deviceCompliancePolicySettingStateSummaries` |
+| `lighthouse_list_managed_device_compliances` | admin | `GET .../managedDeviceCompliances` |
+| `lighthouse_list_managed_device_compliance_trends` | admin | `GET .../managedDeviceComplianceTrends` |
+| `lighthouse_list_cloud_pc_connections` | read | `GET .../cloudPcConnections` |
+| `lighthouse_list_cloud_pc_devices` | read | `GET .../cloudPcDevices` |
+| `lighthouse_list_cloud_pcs_overview` | read | `GET .../cloudPcsOverview` |
+| `lighthouse_list_management_templates` | read | `GET .../managementTemplates` |
+| `lighthouse_list_management_intents` | read | `GET .../managementIntents` |
+| `lighthouse_list_management_actions` | read | `GET .../managementActions` |
+| `lighthouse_list_management_action_deployment_statuses` | read | `GET .../managementActionTenantDeploymentStatuses` |
+| `lighthouse_list_credential_user_registrations_summaries` | admin | `GET .../credentialUserRegistrationsSummaries` |
+| `lighthouse_list_conditional_access_policy_coverages` | admin | `GET .../conditionalAccessPolicyCoverages` |
+| `lighthouse_list_windows_device_malware_states` | admin | `GET .../windowsDeviceMalwareStates` |
+| `lighthouse_list_windows_protection_states` | admin | `GET .../windowsProtectionStates` |
+| `lighthouse_list_audit_events` | admin | `GET .../auditEvents` |
 
 List tools accept optional OData args: `top`, `skip`, `filter`, `select`, `orderby`, `count`, `skiptoken`.
 

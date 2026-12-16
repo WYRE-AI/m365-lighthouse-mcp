@@ -7,12 +7,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const ADMIN_TOOLS = new Set([
+  'lighthouse_list_my_roles',
+  'lighthouse_list_aggregated_policy_compliances',
+  'lighthouse_list_device_compliance_setting_summaries',
+  'lighthouse_list_managed_device_compliances',
+  'lighthouse_list_managed_device_compliance_trends',
+  'lighthouse_list_credential_user_registrations_summaries',
+  'lighthouse_list_conditional_access_policy_coverages',
+  'lighthouse_list_windows_device_malware_states',
+  'lighthouse_list_windows_protection_states',
+  'lighthouse_list_audit_events',
+]);
+
 describe('catalog', () => {
-  it(`exposes exactly ${EXPECTED} tools, all read tier and read-only annotated`, () => {
+  it(`exposes exactly ${EXPECTED} tools with Jev tiers and read-only annotations`, () => {
     expect(TOOL_COUNT).toBe(EXPECTED);
     expect(ALL_TOOL_DEFS).toHaveLength(EXPECTED);
     for (const d of ALL_TOOL_DEFS) {
-      expect(d.tier, d.tool.name).toBe('read');
+      const expectedTier = ADMIN_TOOLS.has(d.tool.name) ? 'admin' : 'read';
+      expect(d.tier, d.tool.name).toBe(expectedTier);
       expect(d.tool.annotations, d.tool.name).toMatchObject({
         readOnlyHint: true,
         destructiveHint: false,
@@ -21,6 +35,7 @@ describe('catalog', () => {
       expect(d.tool.inputSchema.additionalProperties, d.tool.name).toBe(false);
       expect(d.tool.name).toMatch(/^lighthouse_/);
     }
+    expect(ADMIN_TOOLS.size).toBe(10);
   });
 
   it('names are unique and include no write verbs', () => {
