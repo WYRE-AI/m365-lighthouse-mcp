@@ -1,0 +1,15 @@
+title = "m365-lighthouse-mcp gitleaks config"
+
+[extend]
+useDefault = true
+
+# Exact fake values used by the test suite (src/__tests__/helpers.ts) and
+# the stdio smoke script. Each entry is anchored to the full value.
+[[allowlists]]
+description = "Exact test fixtures"
+regexTarget = "secret"
+regexes = [
+  '''^m365lh-test-access-token-not-real-1234567890$''',
+  '''^m365lh-env-token-must-not-be-used-0000$''',
+  '''^test-s2s-7Hq2Lw9Zr4Kx8Mv3Nb6Pc1Td5Fg0Yj$''',
+]

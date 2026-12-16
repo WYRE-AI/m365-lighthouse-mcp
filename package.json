@@ -1,0 +1,61 @@
+{
+  "name": "@wyre-ai/m365-lighthouse-mcp",
+  "version": "0.1.0",
+  "description": "Read-only MCP server for Microsoft 365 Lighthouse (Graph beta managedTenants). Delegated ManagedTenants.Read.All.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "m365-lighthouse-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WYRE-AI/m365-lighthouse-mcp"
+  },
+  "homepage": "https://github.com/WYRE-AI/m365-lighthouse-mcp",
+  "bugs": {
+    "url": "https://github.com/WYRE-AI/m365-lighthouse-mcp/issues"
+  },
+  "scripts": {
+    "build": "tsup",
+    "prebuild": "npm run clean",
+    "dev": "tsup --watch",
+    "start": "node dist/index.js",
+    "start:http": "MCP_TRANSPORT=http node dist/http.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke-stdio.mjs",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "m365",
+    "lighthouse",
+    "microsoft-graph",
+    "managed-tenants",
+    "mcp",
+    "model-context-protocol",
+    "msp"
+  ],
+  "author": "WYRE Technology",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.4",
+    "globals": "^17.6.0",
+    "tsup": "^8.5.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.61.1",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
