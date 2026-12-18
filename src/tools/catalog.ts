@@ -121,7 +121,7 @@ function listTool(
 }
 
 const getTenant: ToolDef = {
-  tier: 'read',
+  tier: 'admin',
   tool: {
     name: 'lighthouse_get_tenant',
     description: `Get one managed tenant by id.${BETA_CAVEAT} Graph: GET .../managedTenants/tenants/{tenantId}`,

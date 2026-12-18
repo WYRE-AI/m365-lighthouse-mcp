@@ -68,7 +68,7 @@ describe('tool dispatch', () => {
       }),
     ]);
     process.env.M365_LIGHTHOUSE_ACCESS_TOKEN = FAKE_TOKEN;
-    const toolset = buildToolset(new Set(['read']));
+    const toolset = buildToolset(new Set(['admin']));
     const res = await toolset.dispatch('lighthouse_get_tenant', { tenantId: id });
     expect(res.isError).toBeFalsy();
     expect(textOf(res)).toContain('Contoso');
@@ -77,7 +77,7 @@ describe('tool dispatch', () => {
   it('rejects a bad tenant id before Graph', async () => {
     const { fetchMock } = mockGraph();
     process.env.M365_LIGHTHOUSE_ACCESS_TOKEN = FAKE_TOKEN;
-    const toolset = buildToolset(new Set(['read']));
+    const toolset = buildToolset(new Set(['admin']));
     const res = await toolset.dispatch('lighthouse_get_tenant', { tenantId: 'not-a-guid' });
     expect(res.isError).toBe(true);
     expect(textOf(res)).toMatch(/GUID/);

@@ -224,6 +224,7 @@ describe('HTTP /health and /mcp auth', () => {
     expect(names).toContain('lighthouse_list_management_templates');
     expect(names).toContain('lighthouse_list_cloud_pc_connections');
     expect(names).toContain('lighthouse_list_cloud_pcs_overview');
+    expect(names).not.toContain('lighthouse_get_tenant');
     expect(names).not.toContain('lighthouse_list_audit_events');
     expect(names).not.toContain('lighthouse_list_my_roles');
     expect(names).not.toContain('lighthouse_list_tenants_customized_information');

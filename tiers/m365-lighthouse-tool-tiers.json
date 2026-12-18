@@ -16,7 +16,8 @@
       "name": "lighthouse_get_tenant",
       "description": "Get one managed tenant by id.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenants/{tenantId}",
-      "declared_tier": "read"
+      "declared_tier": "admin",
+      "note": "tenantStatusInformation can return onboarding/offboarding account identifiers and delegated-admin status."
     },
     {
       "name": "lighthouse_list_tenant_groups",

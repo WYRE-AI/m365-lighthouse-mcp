@@ -169,7 +169,11 @@ async function send(url: URL, headers: Record<string, string>, signal: AbortSign
     return await fetch(url, { method: 'GET', headers, redirect: 'manual', signal });
   } catch (err) {
     const aborted = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
-    throw aborted ? cancelled() : new GraphApiError('Could not reach Microsoft Graph (network error).');
+    if (aborted) throw cancelled();
+    const code = (err as { cause?: { code?: unknown } }).cause?.code;
+    throw new GraphApiError(
+      `Could not reach Microsoft Graph (network error${typeof code === 'string' ? `: ${code}` : ''}).`,
+    );
   }
 }
 

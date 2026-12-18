@@ -17,7 +17,6 @@ export const TOOL_COUNT = 24;
 /** Explicit hand-classified map (must match catalog + tiers JSON + README). */
 export const READ_TOOLS = [
   'lighthouse_list_tenants',
-  'lighthouse_get_tenant',
   'lighthouse_list_tenant_groups',
   'lighthouse_list_tenant_tags',
   'lighthouse_list_tenants_detailed_information',
@@ -30,6 +29,7 @@ export const READ_TOOLS = [
 ] as const;
 
 export const ADMIN_TOOLS = [
+  'lighthouse_get_tenant',
   'lighthouse_list_tenants_customized_information',
   'lighthouse_list_my_roles',
   'lighthouse_list_aggregated_policy_compliances',

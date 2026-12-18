@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { REDACTED, redactText, renderSafe } from '../redact.js';
+
+describe('redactText JWT matching', () => {
+  it('redacts a JWT that contains - in the header segment', () => {
+    const token = 'eyJhbGciOi-JIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature';
+    expect(redactText(`Authorization ${token}`)).toBe(`Authorization ${REDACTED}`);
+  });
+
+  it('stays linear on a long eyJ- probe instead of hanging', () => {
+    const probe = `${'eyJ-'.repeat(20_000)}tail`;
+    const started = Date.now();
+    const out = redactText(probe);
+    const elapsedMs = Date.now() - started;
+    expect(out).toBe(probe);
+    expect(elapsedMs).toBeLessThan(250);
+  });
+
+  it('redacts JWTs embedded in rendered Graph payloads', () => {
+    const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhIn0.sig';
+    const text = renderSafe({ note: `bearer ${token}` }, 10_000);
+    expect(text).toContain(REDACTED);
+    expect(text).not.toContain(token);
+  });
+});

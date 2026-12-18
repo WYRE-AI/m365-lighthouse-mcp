@@ -64,4 +64,14 @@ describe('graphGet', () => {
     await expect(graphGet({ accessToken: `Bearer ${FAKE_TOKEN}` }, { path: '/tenants' })).rejects.toThrow(/Bearer/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('keeps a string cause code on network failures', async () => {
+    const err = Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } });
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw err;
+    }));
+    await expect(graphGet({ accessToken: FAKE_TOKEN }, { path: '/tenants' })).rejects.toMatchObject({
+      message: 'Could not reach Microsoft Graph (network error: ENOTFOUND).',
+    } satisfies Partial<GraphApiError>);
+  });
 });

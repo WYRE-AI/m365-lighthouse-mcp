@@ -25,6 +25,15 @@ function normalizeKey(key: string): string {
   return key.toLowerCase().replace(/[_\-\s]/g, '');
 }
 
+/**
+ * JWT-shaped runs. Keep `-` in the Base64url class (headers can contain it).
+ * Require a non-token boundary before `eyJ` so a long `eyJ-eyJ-…` probe cannot
+ * start a new match at every hyphen (quadratic rescans). Trade-off: a JWT
+ * that begins immediately after `-` is not redacted by this pattern.
+ */
+const JWT_IN_TEXT =
+  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
+
 function looksLikeJwt(value: string): boolean {
   return /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
 }
@@ -36,7 +45,7 @@ function redactString(value: string, literals: ReadonlyArray<string | undefined>
     if (out.includes(lit)) out = out.split(lit).join(REDACTED);
   }
   out = out.replace(/Bearer\s+[^\s,;]+/gi, `Bearer ${REDACTED}`);
-  out = out.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, REDACTED);
+  out = out.replace(JWT_IN_TEXT, REDACTED);
   return out;
 }
 
