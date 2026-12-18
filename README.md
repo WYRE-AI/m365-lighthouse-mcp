@@ -11,7 +11,7 @@ Proposed Conduit catalog slug: **`m365-lighthouse`**. Delegated scope: **`Manage
 - **24 GET tools** under `lighthouse_*` mapping 1:1 to documented managedTenants relationships / list-get operations.
 - **No write, update, or action tools** (no tag/group mutations, no management-action apply).
 - Tool tiers are recorded in [`tiers/m365-lighthouse-tool-tiers.json`](tiers/m365-lighthouse-tool-tiers.json) and in the table below. `admin` means sensitive GET posture only — still no write tools.
-- Classification: **hand** (2026-12-18). Cloudflare Workers AI Clef (`@cf/cloudflare/clef`) was not reachable here (no Cloudflare account credentials). Rule used: **read** = non-sensitive reads; **admin** = writes, destructive ops, and reads returning sensitive data (tenant users, security/identity posture, credentials, PII, MSP private notes, device-to-user mapping, per-tenant baseline gaps, onboarding/offboarding account identifiers). Every tool has an explicit tier; nothing is left unclassified or defaulted to admin-only. Current map: **10 read**, **14 admin**.
+- Classification: **hand** (2026-12-18). Cloudflare Workers AI Clef (`@cf/cloudflare/clef`) was not reachable here (no Cloudflare account credentials). Rule used: **read** = non-sensitive reads; **admin** = writes, destructive ops, and reads returning sensitive data (tenant users, security/identity posture, credentials, PII, MSP private notes, device-to-user mapping, per-tenant baseline gaps, onboarding/offboarding account identifiers). Every tool has an explicit tier; nothing is left unclassified or defaulted to admin-only. Current map: **9 read**, **15 admin**.
 
 ## Auth
 
@@ -30,7 +30,7 @@ In gateway mode, **`X-Conduit-Tool-Tiers` is required** on every `/mcp` request 
 
 | Tool | Tier | Graph (beta) |
 | --- | --- | --- |
-| `lighthouse_list_tenants` | read | `GET .../tenants` |
+| `lighthouse_list_tenants` | admin | `GET .../tenants` |
 | `lighthouse_get_tenant` | admin | `GET .../tenants/{tenantId}` |
 | `lighthouse_list_tenant_groups` | read | `GET .../tenantGroups` |
 | `lighthouse_list_tenant_tags` | read | `GET .../tenantTags` |

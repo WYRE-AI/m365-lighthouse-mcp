@@ -155,6 +155,7 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'tenants',
     'List tenants associated with the MSP managing entity in Microsoft 365 Lighthouse.',
     '/tenants',
+    'admin',
   ),
   getTenant,
   listTool(

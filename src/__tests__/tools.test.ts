@@ -52,7 +52,7 @@ describe('tool dispatch', () => {
         return jsonResponse({ value: [{ id: '11111111-1111-1111-1111-111111111111', displayName: 'Acme' }] });
       }),
     ]);
-    const toolset = buildToolset(new Set(['read']));
+    const toolset = buildToolset(new Set(['admin']));
     const res = await toolset.dispatch('lighthouse_list_tenants', { top: 5 }, undefined);
     expect(res.isError).toBeFalsy();
     expect(textOf(res)).toContain('Acme');
@@ -104,7 +104,7 @@ describe('tool dispatch', () => {
         ),
       ),
     ]);
-    const toolset = buildToolset(new Set(['read']));
+    const toolset = buildToolset(new Set(['admin']));
     const res = await toolset.dispatch('lighthouse_list_tenants', {});
     expect(res.isError).toBe(true);
     const text = textOf(res);

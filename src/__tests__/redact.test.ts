@@ -16,6 +16,15 @@ describe('redactText JWT matching', () => {
     expect(elapsedMs).toBeLessThan(250);
   });
 
+  it.each([
+    ['letter', 'Bearer=x'],
+    ['digit', 'id9'],
+    ['underscore', 'tok_'],
+  ])('redacts a JWT that follows a %s', (_kind, prefix) => {
+    const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhIn0.sig';
+    expect(redactText(`${prefix}${token}`)).toBe(`${prefix}${REDACTED}`);
+  });
+
   it('redacts JWTs embedded in rendered Graph payloads', () => {
     const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhIn0.sig';
     const text = renderSafe({ note: `bearer ${token}` }, 10_000);

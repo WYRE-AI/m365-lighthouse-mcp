@@ -18,8 +18,8 @@ const TIERS_JSON = JSON.parse(
 
 describe('hand-classified runtime tiers', () => {
   it('assigns every tool an explicit tier and never leaves one unclassified', () => {
-    expect(READ_TOOLS).toHaveLength(10);
-    expect(ADMIN_TOOLS).toHaveLength(14);
+    expect(READ_TOOLS).toHaveLength(9);
+    expect(ADMIN_TOOLS).toHaveLength(15);
     expect(ALL_TOOL_DEFS).toHaveLength(READ_TOOLS.length + ADMIN_TOOLS.length);
     const byName = new Map(ALL_TOOL_DEFS.map((d) => [d.tool.name, d.tier]));
     for (const name of READ_TOOLS) expect(byName.get(name), name).toBe('read');

@@ -10,7 +10,8 @@
       "name": "lighthouse_list_tenants",
       "description": "List tenants associated with the MSP managing entity in Microsoft 365 Lighthouse.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenants",
-      "declared_tier": "read"
+      "declared_tier": "admin",
+      "note": "Same tenant objects as lighthouse_get_tenant; tenantStatusInformation can return onboarding/offboarding account identifiers and delegated-admin status."
     },
     {
       "name": "lighthouse_get_tenant",

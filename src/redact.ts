@@ -25,17 +25,69 @@ function normalizeKey(key: string): string {
   return key.toLowerCase().replace(/[_\-\s]/g, '');
 }
 
-/**
- * JWT-shaped runs. Keep `-` in the Base64url class (headers can contain it).
- * Require a non-token boundary before `eyJ` so a long `eyJ-eyJ-…` probe cannot
- * start a new match at every hyphen (quadratic rescans). Trade-off: a JWT
- * that begins immediately after `-` is not redacted by this pattern.
- */
-const JWT_IN_TEXT =
-  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
-
 function looksLikeJwt(value: string): boolean {
   return /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
+}
+
+function isJwtChar(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) ||
+    code === 45 ||
+    code === 95
+  );
+}
+
+function consumeJwtSegment(text: string, start: number): number {
+  let i = start;
+  while (i < text.length && isJwtChar(text.charCodeAt(i))) i++;
+  return i;
+}
+
+/**
+ * Match `eyJ` + Base64url `.` Base64url `.` Base64url at `start`.
+ * `-` stays valid inside segments. A failed attempt resumes at the end of the
+ * characters it already scanned, so a long `eyJ-eyJ-…` probe is linear.
+ * A JWT may start immediately after a letter, digit, `_`, or `-`.
+ */
+function scanJwtAt(text: string, start: number): { end: number; resume: number } {
+  const seg1 = consumeJwtSegment(text, start + 3);
+  if (seg1 === start + 3 || text.charCodeAt(seg1) !== 46) {
+    return { end: -1, resume: Math.max(start + 3, seg1) };
+  }
+  const seg2Start = seg1 + 1;
+  const seg2 = consumeJwtSegment(text, seg2Start);
+  if (seg2 === seg2Start || text.charCodeAt(seg2) !== 46) {
+    return { end: -1, resume: Math.max(start + 3, seg2) };
+  }
+  const seg3Start = seg2 + 1;
+  const seg3 = consumeJwtSegment(text, seg3Start);
+  if (seg3 === seg3Start) {
+    return { end: -1, resume: Math.max(start + 3, seg3) };
+  }
+  return { end: seg3, resume: seg3 };
+}
+
+function redactJwts(text: string): string {
+  let i = 0;
+  let out = '';
+  while (i < text.length) {
+    const start = text.indexOf('eyJ', i);
+    if (start === -1) {
+      out += text.slice(i);
+      break;
+    }
+    const found = scanJwtAt(text, start);
+    if (found.end === -1) {
+      out += text.slice(i, found.resume);
+      i = found.resume;
+      continue;
+    }
+    out += text.slice(i, start) + REDACTED;
+    i = found.end;
+  }
+  return out;
 }
 
 function redactString(value: string, literals: ReadonlyArray<string | undefined>): string {
@@ -45,7 +97,7 @@ function redactString(value: string, literals: ReadonlyArray<string | undefined>
     if (out.includes(lit)) out = out.split(lit).join(REDACTED);
   }
   out = out.replace(/Bearer\s+[^\s,;]+/gi, `Bearer ${REDACTED}`);
-  out = out.replace(JWT_IN_TEXT, REDACTED);
+  out = redactJwts(out);
   return out;
 }
 
