@@ -39,72 +39,71 @@ function isJwtChar(code: number): boolean {
   );
 }
 
-function consumeJwtSegment(text: string, start: number): number {
-  let i = start;
-  while (i < text.length && isJwtChar(text.charCodeAt(i))) i++;
-  return i;
-}
-
 /**
- * Match `eyJ` + Base64url `.` Base64url `.` Base64url at `start`.
- * `-` stays valid inside segments. A failed attempt resumes at the end of the
- * characters it already scanned, so a long `eyJ-eyJ-…` probe is linear.
- * A JWT may start immediately after a letter, digit, `_`, or `-`.
+ * Exclusive end of the Base64url run that starts at each index. Built once so
+ * every JWT candidate check is O(1) and the whole scan stays O(n).
  */
-function scanJwtAt(text: string, start: number): { end: number; resume: number } {
-  const seg1 = consumeJwtSegment(text, start + 3);
-  if (seg1 === start + 3 || text.charCodeAt(seg1) !== 46) {
-    return { end: -1, resume: Math.max(start + 3, seg1) };
+function base64urlRunEnds(text: string): Int32Array {
+  const n = text.length;
+  const runEnd = new Int32Array(n + 1);
+  for (let i = n - 1; i >= 0; i--) {
+    runEnd[i] = isJwtChar(text.charCodeAt(i))
+      ? i + 1 < n && isJwtChar(text.charCodeAt(i + 1))
+        ? runEnd[i + 1]
+        : i + 1
+      : i;
   }
+  return runEnd;
+}
+
+/** O(1) match of `eyJ` + Base64url `.` Base64url `.` Base64url at `start`. */
+function jwtEndAt(text: string, start: number, runEnd: Int32Array): number {
+  const n = text.length;
+  if (start + 3 >= n) return -1;
+  const seg1 = runEnd[start + 3];
+  if (seg1 === start + 3 || seg1 >= n || text.charCodeAt(seg1) !== 46) return -1;
   const seg2Start = seg1 + 1;
-  const seg2 = consumeJwtSegment(text, seg2Start);
-  if (seg2 === seg2Start || text.charCodeAt(seg2) !== 46) {
-    return { end: -1, resume: Math.max(start + 3, seg2) };
-  }
+  if (seg2Start >= n) return -1;
+  const seg2 = runEnd[seg2Start];
+  if (seg2 === seg2Start || seg2 >= n || text.charCodeAt(seg2) !== 46) return -1;
   const seg3Start = seg2 + 1;
-  const seg3 = consumeJwtSegment(text, seg3Start);
-  if (seg3 === seg3Start) {
-    return { end: -1, resume: Math.max(start + 3, seg3) };
-  }
-  return { end: seg3, resume: seg3 };
+  if (seg3Start >= n) return -1;
+  const seg3 = runEnd[seg3Start];
+  if (seg3 === seg3Start) return -1;
+  return seg3;
 }
 
 /**
- * Redact every JWT-shaped run. After a match, keep scanning from inside that
- * span so a real token that starts inside an earlier candidate is still found;
- * overlapping/adjacent ranges merge into one placeholder. Failed attempts
- * still resume at the end of the characters already scanned (linear on
- * `eyJ-` probes).
+ * Redact every JWT-shaped run in one left-to-right O(n) pass. Precomputed
+ * Base64url-run ends make each candidate check O(1). Overlapping and adjacent
+ * matches merge into one placeholder so a JWT that starts inside an earlier
+ * candidate is still fully redacted. A JWT may start immediately after a
+ * letter, digit, `_`, or `-`.
  */
 function redactJwts(text: string): string {
+  const n = text.length;
+  if (n < 5) return text;
+  const runEnd = base64urlRunEnds(text);
   const ranges: Array<{ start: number; end: number }> = [];
-  let i = 0;
-  while (i < text.length) {
-    const start = text.indexOf('eyJ', i);
-    if (start === -1) break;
-    const found = scanJwtAt(text, start);
-    if (found.end === -1) {
-      i = found.resume;
+
+  for (let i = 0; i + 2 < n; i++) {
+    if (text.charCodeAt(i) !== 101 || text.charCodeAt(i + 1) !== 121 || text.charCodeAt(i + 2) !== 74) {
       continue;
     }
-    ranges.push({ start, end: found.end });
-    i = start + 3;
+    const end = jwtEndAt(text, i, runEnd);
+    if (end === -1) continue;
+    const last = ranges[ranges.length - 1];
+    if (last && i <= last.end) {
+      last.end = Math.max(last.end, end);
+    } else {
+      ranges.push({ start: i, end });
+    }
   }
   if (ranges.length === 0) return text;
 
-  const merged: Array<{ start: number; end: number }> = [];
-  for (const range of ranges) {
-    const last = merged[merged.length - 1];
-    if (last && range.start <= last.end) {
-      last.end = Math.max(last.end, range.end);
-    } else {
-      merged.push({ start: range.start, end: range.end });
-    }
-  }
-
   let out = '';
   let cursor = 0;
-  for (const range of merged) {
+  for (const range of ranges) {
     out += text.slice(cursor, range.start) + REDACTED;
     cursor = range.end;
   }

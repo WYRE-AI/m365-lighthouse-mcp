@@ -17,6 +17,19 @@ describe('redactText JWT matching', () => {
   });
 
   it.each([
+    ['eyJ-', 'eyJ-'],
+    ['eyJa.', 'eyJa.'],
+    ['eyJa.b.', 'eyJa.b.'],
+  ])('stays linear on ~1M chars of repeated %s (including successful candidates)', (_label, unit) => {
+    const repeats = Math.ceil(1_000_000 / unit.length);
+    const probe = unit.repeat(repeats);
+    expect(probe.length).toBeGreaterThanOrEqual(1_000_000);
+    const started = Date.now();
+    redactText(probe);
+    expect(Date.now() - started).toBeLessThan(100);
+  });
+
+  it.each([
     ['letter', 'Bearer=x'],
     ['digit', 'id9'],
     ['underscore', 'tok_'],
@@ -33,6 +46,12 @@ describe('redactText JWT matching', () => {
     expect(out).not.toContain('eyJzdWIiOiJhIn0');
     expect(out).not.toContain('.sig');
     expect(out).not.toContain(token);
+  });
+
+  it('redacts adjacent JWT candidates as one merged span', () => {
+    const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhIn0.sig';
+    expect(redactText(`${token}${token}`)).toBe(REDACTED);
+    expect(redactText(`xeyJjunk.foo.${token} ${token}`)).toBe(`x${REDACTED} ${REDACTED}`);
   });
 
   it('redacts JWTs embedded in rendered Graph payloads', () => {
