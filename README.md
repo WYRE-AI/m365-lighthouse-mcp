@@ -10,7 +10,8 @@ Proposed Conduit catalog slug: **`m365-lighthouse`**. Delegated scope: **`Manage
 
 - **24 GET tools** under `lighthouse_*` mapping 1:1 to documented managedTenants relationships / list-get operations.
 - **No write, update, or action tools** (no tag/group mutations, no management-action apply).
-- Tool tier classification is recorded in [`m365-lighthouse-jev-tiers.json`](m365-lighthouse-jev-tiers.json) (`classified-jev`, TypeSafe `jev-latest`, 2026-12-16). `admin` means sensitive GET posture only — still no write tools.
+- Tool tiers are recorded in [`tiers/m365-lighthouse-tool-tiers.json`](tiers/m365-lighthouse-tool-tiers.json) and in the table below. `admin` means sensitive GET posture only — still no write tools.
+- Classification: **hand** (2026-12-18). Cloudflare Workers AI Clef (`@cf/cloudflare/clef`) was not reachable here (no Cloudflare account credentials). Rule used: **read** = non-sensitive reads; **admin** = writes, destructive ops, and reads returning sensitive data (tenant users, security/identity posture, credentials, PII). Every tool has an explicit tier; nothing is left unclassified or defaulted to admin-only.
 
 ## Auth
 
@@ -20,6 +21,8 @@ Proposed Conduit catalog slug: **`m365-lighthouse`**. Delegated scope: **`Manage
 | `AUTH_MODE=env` / stdio | `M365_LIGHTHOUSE_ACCESS_TOKEN` |
 
 HTTP startup **fails closed** when `CONDUIT_S2S_SECRET` is empty, a known placeholder (including values that look like `conduit-s2s-secret`), too short, or a repeated pattern. `MCP_ALLOW_INSECURE_DEV=1` allows empty secret for local loopback only; placeholders are still refused. The secret value is never logged — reference **`CONDUIT_S2S_SECRET`** by name only.
+
+In gateway mode, **`X-Conduit-Tool-Tiers` is required** on every `/mcp` request (missing or unknown tokens → **400**). An empty header means no tools (Conduit's "no access" signal). Env/stdio may omit the header and use `M365_LIGHTHOUSE_TOOL_TIERS`.
 
 `GET /health` is unauthenticated liveness and reads no credentials. `POST /mcp` is the Streamable HTTP MCP endpoint.
 
@@ -78,4 +81,4 @@ Design: [WYRE-AI/conduit#2959](https://github.com/WYRE-AI/conduit/pull/2959) (`d
 
 ## License
 
-[Apache-2.0](LICENSE)
+Apache-2.0 — see [LICENSE](LICENSE).

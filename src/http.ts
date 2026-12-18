@@ -2,7 +2,16 @@ import { createServer as createHttpServer, type IncomingMessage, type Server, ty
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { validateAccessToken } from './auth.js';
 import { runWithCredentials } from './client.js';
-import { ACCESS_TOKEN_ENV, lockGatewayMode, MAX_BODY_BYTES, narrowTiers, parseAuthMode, TOOL_TIERS_HEADER, type AuthMode } from './config.js';
+import {
+  ACCESS_TOKEN_ENV,
+  lockGatewayMode,
+  MAX_BODY_BYTES,
+  narrowTiers,
+  parseAuthMode,
+  resolveGatewayToolTiers,
+  TOOL_TIERS_HEADER,
+  type AuthMode,
+} from './config.js';
 import { verifyS2sHeader, S2S_HEADER } from './s2s-verify.js';
 import { createServer } from './server.js';
 import { getDefaultToolset, toolsetForTiers } from './tools/index.js';
@@ -18,7 +27,8 @@ import { logger } from './utils/logger.js';
  *   X-M365-Lighthouse-Access-Token and never falls back to process env;
  * - AUTH_MODE=env refuses to start without a usable token in
  *   M365_LIGHTHOUSE_ACCESS_TOKEN;
- * - X-Conduit-Tool-Tiers can only narrow M365_LIGHTHOUSE_TOOL_TIERS.
+ * - X-Conduit-Tool-Tiers can only narrow M365_LIGHTHOUSE_TOOL_TIERS;
+ *   in gateway mode a missing or unknown header is rejected (400).
  * Reference CONDUIT_S2S_SECRET by name only — never log its value.
  */
 
@@ -239,13 +249,40 @@ export async function startHttpServer(config: HttpConfig = resolveHttpConfig()):
       return;
     }
 
-    const handle = async () => {
-      const requested = tierHeader(req);
-      const tiers = narrowTiers(toolset.tiers, requested);
-      if (requested !== undefined && tiers.size < toolset.tiers.size) {
-        logger.debug('Tool tiers narrowed by header', { configured: [...toolset.tiers], effective: [...tiers] });
+    // Gateway: require the Graph token before tier resolution so missing
+    // credentials stay 401 (not 400 from a missing tier header).
+    let gatewayCreds: GraphCredentials | undefined;
+    if (config.authMode === 'gateway') {
+      gatewayCreds = gatewayCredentials(req);
+      if (!gatewayCreds) {
+        sendJson(res, 401, { error: 'Unauthorized: missing required gateway header X-M365-Lighthouse-Access-Token.' });
+        return;
       }
-      const server = createServer(toolsetForTiers(tiers));
+    }
+
+    const requested = tierHeader(req);
+    let enabledTiers = toolset.tiers;
+    if (config.authMode === 'gateway') {
+      // Fail-closed: Conduit always sends X-Conduit-Tool-Tiers (empty = no
+      // access). Missing / unknown must not fall back to the process tier set.
+      const resolved = resolveGatewayToolTiers(toolset.tiers, requested);
+      if (!resolved.ok) {
+        sendJson(res, resolved.status, resolved.body);
+        return;
+      }
+      enabledTiers = resolved.tiers;
+    } else {
+      enabledTiers = narrowTiers(toolset.tiers, requested);
+    }
+    if (requested !== undefined && enabledTiers.size < toolset.tiers.size) {
+      logger.debug('Tool tiers narrowed by header', {
+        configured: [...toolset.tiers],
+        effective: [...enabledTiers],
+      });
+    }
+
+    const handle = async () => {
+      const server = createServer(toolsetForTiers(enabledTiers));
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       res.on('close', () => {
         void transport.close();
@@ -256,13 +293,8 @@ export async function startHttpServer(config: HttpConfig = resolveHttpConfig()):
     };
 
     try {
-      if (config.authMode === 'gateway') {
-        const creds = gatewayCredentials(req);
-        if (!creds) {
-          sendJson(res, 401, { error: 'Unauthorized: missing required gateway header X-M365-Lighthouse-Access-Token.' });
-          return;
-        }
-        await runWithCredentials(creds, handle);
+      if (gatewayCreds) {
+        await runWithCredentials(gatewayCreds, handle);
         return;
       }
       await handle();

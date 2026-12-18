@@ -63,7 +63,10 @@ const callTenants = JSON.stringify({
   params: { name: 'lighthouse_list_tenants', arguments: {} },
 });
 
-const gatewayHeaders = { 'x-m365-lighthouse-access-token': FAKE_TOKEN };
+const gatewayHeaders = {
+  'x-m365-lighthouse-access-token': FAKE_TOKEN,
+  'x-conduit-tool-tiers': 'read,admin',
+};
 
 function post(port: number, body: string, headers: Record<string, string> = {}, path = '/mcp') {
   return realFetch(`http://127.0.0.1:${port}${path}`, {
@@ -184,9 +187,41 @@ describe('HTTP /health and /mcp auth', () => {
     const res = await post(port, callTenants, {
       'x-gateway-s2s': mint(FAKE_S2S_SECRET),
       'x-m365-lighthouse-access-token': FAKE_TOKEN,
+      'x-conduit-tool-tiers': 'read,admin',
     });
     expect(res.status).toBe(200);
     expect(upstream[0].authorization).toBe(`Bearer ${FAKE_TOKEN}`);
     expect(upstream[0].authorization).not.toContain(FAKE_ENV_TOKEN);
+  });
+
+  it('gateway rejects missing or unknown X-Conduit-Tool-Tiers', async () => {
+    const port = await listen();
+    const s2s = { 'x-gateway-s2s': mint(FAKE_S2S_SECRET) };
+    const missing = await post(port, listTools, { ...s2s, 'x-m365-lighthouse-access-token': FAKE_TOKEN });
+    expect(missing.status).toBe(400);
+    expect(await missing.json()).toMatchObject({ error: 'Missing tool tiers' });
+
+    const unknown = await post(port, listTools, {
+      ...s2s,
+      'x-m365-lighthouse-access-token': FAKE_TOKEN,
+      'x-conduit-tool-tiers': 'not-a-tier',
+    });
+    expect(unknown.status).toBe(400);
+    expect(await unknown.json()).toMatchObject({ error: 'Invalid tool tiers' });
+  });
+
+  it('X-Conduit-Tool-Tiers=read hides admin tools', async () => {
+    const port = await listen();
+    const listed = await post(port, listTools, {
+      'x-gateway-s2s': mint(FAKE_S2S_SECRET),
+      'x-m365-lighthouse-access-token': FAKE_TOKEN,
+      'x-conduit-tool-tiers': 'read',
+    });
+    expect(listed.status).toBe(200);
+    const listBody = (await listed.json()) as RpcResult;
+    const names = (listBody.result.tools ?? []).map((t) => t.name);
+    expect(names).toContain('lighthouse_list_tenants');
+    expect(names).not.toContain('lighthouse_list_audit_events');
+    expect(names).not.toContain('lighthouse_list_my_roles');
   });
 });

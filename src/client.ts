@@ -192,23 +192,24 @@ async function readResult(res: Response, path: string): Promise<unknown> {
   }
 }
 
-const MAX_VENDOR_MESSAGE = 1000;
 const REQUEST_ID_HEADERS = ['request-id', 'x-ms-ags-diagnostic', 'client-request-id'];
 
+/**
+ * Build a client-facing Graph error without forwarding the vendor message
+ * body (it can name tenants or other customer data). Keep status, Graph
+ * error code, request-id, and a generic hint only.
+ */
 async function vendorError(res: Response): Promise<GraphApiError> {
   const body = await readBoundedText(res, 64 * 1024).catch(() => '');
   let code: string | undefined;
-  let message: string | undefined;
   let requestId: string | undefined;
   try {
-    const parsed = JSON.parse(body) as { error?: { code?: unknown; message?: unknown; innerError?: { 'request-id'?: unknown } } };
+    const parsed = JSON.parse(body) as { error?: { code?: unknown; innerError?: { 'request-id'?: unknown } } };
     if (typeof parsed.error?.code === 'string') code = parsed.error.code;
-    if (typeof parsed.error?.message === 'string') message = parsed.error.message;
     const innerId = parsed.error?.innerError?.['request-id'];
     if (typeof innerId === 'string') requestId = innerId;
   } catch {
-    const trimmed = body.trim();
-    message = trimmed && !trimmed.startsWith('<') ? trimmed : undefined;
+    // Ignore non-JSON vendor bodies; never echo them into the client error.
   }
   for (const header of REQUEST_ID_HEADERS) requestId ??= res.headers.get(header) ?? undefined;
 
@@ -226,7 +227,6 @@ async function vendorError(res: Response): Promise<GraphApiError> {
   const retryAfter = status === 429 || status === 503 ? Number.parseInt(res.headers.get('retry-after') ?? '', 10) : Number.NaN;
   const parts = [
     `Microsoft Graph error (HTTP ${status}${code ? ` ${code}` : ''})${hint}.`,
-    message ? message.slice(0, MAX_VENDOR_MESSAGE) : undefined,
     Number.isFinite(retryAfter) ? `Retry after ${retryAfter}s.` : undefined,
     requestId ? `(request-id: ${requestId})` : undefined,
   ];

@@ -1,13 +1,22 @@
 /**
- * v1 exposes only Graph beta managedTenants GET tools. ToolDef.tier values
- * match TypeSafe jev-latest ratings in m365-lighthouse-jev-tiers.json.
- * `admin` is sensitive read posture only — no write/update/action tools.
+ * v1 exposes only Graph beta managedTenants GET tools. Every tool has an
+ * explicit `read` | `admin` tier (hand-classified: Cloudflare Workers AI Clef
+ * was not reachable in this environment). `admin` is sensitive-read posture
+ * only — no write/update/action tools. See tiers/m365-lighthouse-tool-tiers.json
+ * and the README tier table.
  */
 export type ToolTier = 'read' | 'admin';
 
 export const ALL_TIERS: readonly ToolTier[] = ['read', 'admin'];
 
-/** Process default after Jev classification: both declared tiers. */
+/**
+ * Fleet vocabulary Conduit may put in `X-Conduit-Tool-Tiers` (PermissionTier
+ * excluding `none`). Tokens outside this set are rejected in gateway mode.
+ * This sidecar only enables `read` | `admin` from that list (`write` is ignored).
+ */
+export const FLEET_TIER_TOKENS = ['read', 'write', 'admin'] as const;
+
+/** Process default: every classified tier. Conduit may narrow per request. */
 export const DEFAULT_TIERS: readonly ToolTier[] = ['read', 'admin'];
 
 /** Env var holding the access token for stdio and AUTH_MODE=env. Never read in gateway mode. */
@@ -101,6 +110,13 @@ export function isGatewayMode(): boolean {
 /** Header Conduit may send to narrow (never widen) the enabled tiers for one request. */
 export const TOOL_TIERS_HEADER = 'x-conduit-tool-tiers';
 
+/**
+ * Intersects the configured tiers with a per-request tier header. Unknown or
+ * not-configured entries are dropped, so the header can only remove tiers.
+ * A present header that names no configured tier (including an empty one)
+ * yields an empty set (no tools), not the configured default.
+ * Prefer {@link resolveGatewayToolTiers} in AUTH_MODE=gateway (fail-closed).
+ */
 export function narrowTiers(configured: ReadonlySet<ToolTier>, header: string | undefined): ReadonlySet<ToolTier> {
   if (header === undefined) return configured;
   const requested = new Set(
@@ -110,4 +126,51 @@ export function narrowTiers(configured: ReadonlySet<ToolTier>, header: string | 
       .filter(Boolean),
   );
   return new Set(ALL_TIERS.filter((t) => configured.has(t) && requested.has(t)));
+}
+
+/** Result of fail-closed gateway tier-header resolution. */
+export type GatewayToolTiersResult =
+  | { ok: true; tiers: ReadonlySet<ToolTier> }
+  | { ok: false; status: number; body: Record<string, unknown> };
+
+/**
+ * Gateway-mode tier resolution. Conduit always sends `X-Conduit-Tool-Tiers`
+ * for `forwardToolTiers` vendors (empty string = no access, never omitted).
+ * Missing header → 400. Blank → empty set (zero tools). Tokens outside the
+ * fleet vocabulary (`read`|`write`|`admin`) → 400. Known fleet tokens that
+ * this sidecar does not implement (`write`) are ignored when intersecting.
+ */
+export function resolveGatewayToolTiers(
+  configured: ReadonlySet<ToolTier>,
+  header: string | undefined,
+): GatewayToolTiersResult {
+  if (header === undefined) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        error: 'Missing tool tiers',
+        message:
+          'Gateway mode requires the X-Conduit-Tool-Tiers header on every request (Conduit always sends it; omit is not allowed).',
+        required: ['X-Conduit-Tool-Tiers'],
+      },
+    };
+  }
+  const parts = header
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  const unknown = parts.filter((p) => !(FLEET_TIER_TOKENS as readonly string[]).includes(p));
+  if (unknown.length > 0) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        error: 'Invalid tool tiers',
+        message: `X-Conduit-Tool-Tiers contains unknown tier(s): ${unknown.join(', ')}. Allowed: ${FLEET_TIER_TOKENS.join(', ')}.`,
+      },
+    };
+  }
+  const tiers = new Set(ALL_TIERS.filter((t) => configured.has(t) && parts.includes(t)));
+  return { ok: true, tiers };
 }

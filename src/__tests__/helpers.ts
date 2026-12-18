@@ -14,6 +14,37 @@ export const MANAGED_TENANTS_ROOT = '/beta/tenantRelationships/managedTenants';
 
 export const TOOL_COUNT = 24;
 
+/** Explicit hand-classified map (must match catalog + tiers JSON + README). */
+export const READ_TOOLS = [
+  'lighthouse_list_tenants',
+  'lighthouse_get_tenant',
+  'lighthouse_list_tenant_groups',
+  'lighthouse_list_tenant_tags',
+  'lighthouse_list_tenants_detailed_information',
+  'lighthouse_list_tenants_customized_information',
+  'lighthouse_list_tenant_usage',
+  'lighthouse_list_cloud_pc_connections',
+  'lighthouse_list_cloud_pc_devices',
+  'lighthouse_list_cloud_pcs_overview',
+  'lighthouse_list_management_templates',
+  'lighthouse_list_management_intents',
+  'lighthouse_list_management_actions',
+  'lighthouse_list_management_action_deployment_statuses',
+] as const;
+
+export const ADMIN_TOOLS = [
+  'lighthouse_list_my_roles',
+  'lighthouse_list_aggregated_policy_compliances',
+  'lighthouse_list_device_compliance_setting_summaries',
+  'lighthouse_list_managed_device_compliances',
+  'lighthouse_list_managed_device_compliance_trends',
+  'lighthouse_list_credential_user_registrations_summaries',
+  'lighthouse_list_conditional_access_policy_coverages',
+  'lighthouse_list_windows_device_malware_states',
+  'lighthouse_list_windows_protection_states',
+  'lighthouse_list_audit_events',
+] as const;
+
 export function textOf(result: CallToolResult): string {
   const block = result.content?.[0];
   if (!block || block.type !== 'text') throw new Error(`Expected text content, got ${JSON.stringify(block)}`);

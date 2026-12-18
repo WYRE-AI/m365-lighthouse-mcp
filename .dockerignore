@@ -34,4 +34,4 @@ eslint.config.js
 vitest.config.ts
 logs
 *.log
-m365-lighthouse-jev-tiers.json
+tiers

@@ -3,9 +3,9 @@
  * Upstream: https://graph.microsoft.com/beta/tenantRelationships/managedTenants/...
  * Scope: ManagedTenants.Read.All (delegated). No write/update/action tools.
  *
- * Runtime ToolDef.tier matches TypeSafe jev-latest ratings in
- * m365-lighthouse-jev-tiers.json (classified 2026-12-16). Tools remain
- * Graph GET-only; `admin` means sensitive read posture, not write access.
+ * Runtime ToolDef.tier matches tiers/m365-lighthouse-tool-tiers.json
+ * (hand-classified 2026-12-18; Clef unreachable). Tools remain Graph
+ * GET-only; `admin` means sensitive read posture, not write access.
  */
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 import type { ToolTier } from '../config.js';
