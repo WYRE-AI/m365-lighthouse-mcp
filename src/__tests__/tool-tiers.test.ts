@@ -7,6 +7,7 @@ import {
   DEFAULT_TIERS,
   narrowTiers,
   parseToolTiers,
+  resolveEnvHttpToolTiers,
   resolveGatewayToolTiers,
 } from '../config.js';
 import { ALL_TOOL_DEFS } from '../tools/index.js';
@@ -71,5 +72,15 @@ describe('hand-classified runtime tiers', () => {
     const readOnly = resolveGatewayToolTiers(configured, 'read');
     expect(readOnly.ok).toBe(true);
     if (readOnly.ok) expect([...readOnly.tiers]).toEqual(['read']);
+  });
+
+  it('env HTTP tier resolution fails closed to read-only for missing/invalid headers', () => {
+    const configured = parseToolTiers('read,admin');
+    expect([...resolveEnvHttpToolTiers(configured, undefined)]).toEqual(['read']);
+    expect([...resolveEnvHttpToolTiers(configured, 'superuser')]).toEqual(['read']);
+    expect([...resolveEnvHttpToolTiers(configured, 'not-a-tier,admin')]).toEqual(['read']);
+    expect([...resolveEnvHttpToolTiers(configured, '')]).toEqual([]);
+    expect([...resolveEnvHttpToolTiers(configured, 'read,admin')].sort()).toEqual(['admin', 'read']);
+    expect([...resolveEnvHttpToolTiers(configured, 'admin')]).toEqual(['admin']);
   });
 });

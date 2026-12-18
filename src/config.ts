@@ -115,7 +115,8 @@ export const TOOL_TIERS_HEADER = 'x-conduit-tool-tiers';
  * not-configured entries are dropped, so the header can only remove tiers.
  * A present header that names no configured tier (including an empty one)
  * yields an empty set (no tools), not the configured default.
- * Prefer {@link resolveGatewayToolTiers} in AUTH_MODE=gateway (fail-closed).
+ * Prefer {@link resolveGatewayToolTiers} in AUTH_MODE=gateway (fail-closed)
+ * and {@link resolveEnvHttpToolTiers} for AUTH_MODE=env over HTTP.
  */
 export function narrowTiers(configured: ReadonlySet<ToolTier>, header: string | undefined): ReadonlySet<ToolTier> {
   if (header === undefined) return configured;
@@ -126,6 +127,30 @@ export function narrowTiers(configured: ReadonlySet<ToolTier>, header: string | 
       .filter(Boolean),
   );
   return new Set(ALL_TIERS.filter((t) => configured.has(t) && requested.has(t)));
+}
+
+function readOnlyTiers(configured: ReadonlySet<ToolTier>): ReadonlySet<ToolTier> {
+  return new Set(ALL_TIERS.filter((t) => t === 'read' && configured.has(t)));
+}
+
+/**
+ * HTTP AUTH_MODE=env tier resolution. Missing or invalid `X-Conduit-Tool-Tiers`
+ * fails closed to the read tier only (never the full process tool set). A
+ * present blank header still means zero tools. Valid fleet tokens intersect
+ * with the configured ceiling the same way as {@link narrowTiers}.
+ */
+export function resolveEnvHttpToolTiers(
+  configured: ReadonlySet<ToolTier>,
+  header: string | undefined,
+): ReadonlySet<ToolTier> {
+  if (header === undefined) return readOnlyTiers(configured);
+  const parts = header
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  const unknown = parts.filter((p) => !(FLEET_TIER_TOKENS as readonly string[]).includes(p));
+  if (unknown.length > 0) return readOnlyTiers(configured);
+  return new Set(ALL_TIERS.filter((t) => configured.has(t) && parts.includes(t)));
 }
 
 /** Result of fail-closed gateway tier-header resolution. */

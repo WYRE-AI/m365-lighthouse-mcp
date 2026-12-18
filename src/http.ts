@@ -6,8 +6,8 @@ import {
   ACCESS_TOKEN_ENV,
   lockGatewayMode,
   MAX_BODY_BYTES,
-  narrowTiers,
   parseAuthMode,
+  resolveEnvHttpToolTiers,
   resolveGatewayToolTiers,
   TOOL_TIERS_HEADER,
   type AuthMode,
@@ -28,7 +28,8 @@ import { logger } from './utils/logger.js';
  * - AUTH_MODE=env refuses to start without a usable token in
  *   M365_LIGHTHOUSE_ACCESS_TOKEN;
  * - X-Conduit-Tool-Tiers can only narrow M365_LIGHTHOUSE_TOOL_TIERS;
- *   in gateway mode a missing or unknown header is rejected (400).
+ *   in gateway mode a missing or unknown header is rejected (400);
+ *   in env mode a missing or invalid header fails closed to read-only.
  * Reference CONDUIT_S2S_SECRET by name only — never log its value.
  */
 
@@ -272,7 +273,9 @@ export async function startHttpServer(config: HttpConfig = resolveHttpConfig()):
       }
       enabledTiers = resolved.tiers;
     } else {
-      enabledTiers = narrowTiers(toolset.tiers, requested);
+      // Env HTTP: missing/invalid tiers fail closed to read-only, not the full
+      // process tool set (operator token must not expose admin tools by omit).
+      enabledTiers = resolveEnvHttpToolTiers(toolset.tiers, requested);
     }
     if (requested !== undefined && enabledTiers.size < toolset.tiers.size) {
       logger.debug('Tool tiers narrowed by header', {

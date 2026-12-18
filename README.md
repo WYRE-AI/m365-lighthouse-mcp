@@ -22,7 +22,7 @@ Proposed Conduit catalog slug: **`m365-lighthouse`**. Delegated scope: **`Manage
 
 HTTP startup **fails closed** when `CONDUIT_S2S_SECRET` is empty, a known placeholder (including values that look like `conduit-s2s-secret`), too short, or a repeated pattern. `MCP_ALLOW_INSECURE_DEV=1` allows empty secret for local loopback only; placeholders are still refused. The secret value is never logged — reference **`CONDUIT_S2S_SECRET`** by name only.
 
-In gateway mode, **`X-Conduit-Tool-Tiers` is required** on every `/mcp` request (missing or unknown tokens → **400**). An empty header means no tools (Conduit's "no access" signal). Env/stdio may omit the header and use `M365_LIGHTHOUSE_TOOL_TIERS`.
+In gateway mode, **`X-Conduit-Tool-Tiers` is required** on every `/mcp` request (missing or unknown tokens → **400**). An empty header means no tools (Conduit's "no access" signal). In HTTP `AUTH_MODE=env`, a missing or invalid tier header fails closed to **read-only** (never the full process tool set); a present blank header still means no tools. Stdio uses `M365_LIGHTHOUSE_TOOL_TIERS` without that header.
 
 `GET /health` is unauthenticated liveness and reads no credentials. `POST /mcp` is the Streamable HTTP MCP endpoint.
 

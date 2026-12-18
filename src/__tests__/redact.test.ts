@@ -25,6 +25,16 @@ describe('redactText JWT matching', () => {
     expect(redactText(`${prefix}${token}`)).toBe(`${prefix}${REDACTED}`);
   });
 
+  it('redacts a JWT that starts inside an earlier candidate', () => {
+    const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhIn0.sig';
+    const input = `xeyJjunk.foo.${token}`;
+    const out = redactText(input);
+    expect(out).toBe(`x${REDACTED}`);
+    expect(out).not.toContain('eyJzdWIiOiJhIn0');
+    expect(out).not.toContain('.sig');
+    expect(out).not.toContain(token);
+  });
+
   it('redacts JWTs embedded in rendered Graph payloads', () => {
     const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhIn0.sig';
     const text = renderSafe({ note: `bearer ${token}` }, 10_000);

@@ -232,4 +232,26 @@ describe('HTTP /health and /mcp auth', () => {
     expect(names).not.toContain('lighthouse_list_cloud_pc_devices');
     expect(names).not.toContain('lighthouse_list_management_action_deployment_statuses');
   });
+
+  it('env mode missing or invalid X-Conduit-Tool-Tiers falls back to read only', async () => {
+    process.env.M365_LIGHTHOUSE_ACCESS_TOKEN = FAKE_ENV_TOKEN;
+    const port = await listen({ authMode: 'env' });
+    const s2s = { 'x-gateway-s2s': mint(FAKE_S2S_SECRET) };
+
+    for (const headers of [s2s, { ...s2s, 'x-conduit-tool-tiers': 'not-a-tier' }]) {
+      const listed = await post(port, listTools, headers);
+      expect(listed.status).toBe(200);
+      const names = (((await listed.json()) as RpcResult).result.tools ?? []).map((t) => t.name);
+      expect(names).toContain('lighthouse_list_tenant_groups');
+      expect(names).toContain('lighthouse_list_tenants_detailed_information');
+      expect(names).not.toContain('lighthouse_list_tenants');
+      expect(names).not.toContain('lighthouse_get_tenant');
+      expect(names).not.toContain('lighthouse_list_audit_events');
+      expect(names.length).toBe(9);
+    }
+
+    const full = await post(port, listTools, { ...s2s, 'x-conduit-tool-tiers': 'read,admin' });
+    expect(full.status).toBe(200);
+    expect((((await full.json()) as RpcResult).result.tools ?? []).length).toBe(TOOL_COUNT);
+  });
 });

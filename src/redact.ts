@@ -69,24 +69,46 @@ function scanJwtAt(text: string, start: number): { end: number; resume: number }
   return { end: seg3, resume: seg3 };
 }
 
+/**
+ * Redact every JWT-shaped run. After a match, keep scanning from inside that
+ * span so a real token that starts inside an earlier candidate is still found;
+ * overlapping/adjacent ranges merge into one placeholder. Failed attempts
+ * still resume at the end of the characters already scanned (linear on
+ * `eyJ-` probes).
+ */
 function redactJwts(text: string): string {
+  const ranges: Array<{ start: number; end: number }> = [];
   let i = 0;
-  let out = '';
   while (i < text.length) {
     const start = text.indexOf('eyJ', i);
-    if (start === -1) {
-      out += text.slice(i);
-      break;
-    }
+    if (start === -1) break;
     const found = scanJwtAt(text, start);
     if (found.end === -1) {
-      out += text.slice(i, found.resume);
       i = found.resume;
       continue;
     }
-    out += text.slice(i, start) + REDACTED;
-    i = found.end;
+    ranges.push({ start, end: found.end });
+    i = start + 3;
   }
+  if (ranges.length === 0) return text;
+
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const range of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && range.start <= last.end) {
+      last.end = Math.max(last.end, range.end);
+    } else {
+      merged.push({ start: range.start, end: range.end });
+    }
+  }
+
+  let out = '';
+  let cursor = 0;
+  for (const range of merged) {
+    out += text.slice(cursor, range.start) + REDACTED;
+    cursor = range.end;
+  }
+  out += text.slice(cursor);
   return out;
 }
 
