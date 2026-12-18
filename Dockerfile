@@ -1,5 +1,6 @@
-# node:22-alpine, pinned by manifest-list digest. Bump deliberately.
-FROM node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202 AS builder
+# node:22-alpine, pinned by manifest-list digest. Current 22-alpine is Alpine 3.25.1.
+# Bump deliberately. https://hub.docker.com/_/node/tags?name=22-alpine
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS builder
 
 WORKDIR /app
 
@@ -10,9 +11,46 @@ COPY tsconfig.json tsup.config.ts ./
 COPY src ./src
 RUN npm run build && npm prune --omit=dev
 
-FROM node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202 AS production
+# Same digest as the runtime image. Produces nothing when the distro already
+# ships busybox >= 1.38.0-r13, and otherwise rebuilds that floor from the
+# vendored Alpine aport (aarch64 v3.25 still publishes 1.38.0-r9).
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS busybox-floor
 
-RUN apk -U upgrade --no-cache \
+COPY docker/ensure-busybox-floor.sh /usr/local/sbin/ensure-busybox-floor
+COPY docker/alpine-busybox /src/busybox
+RUN chmod 755 /usr/local/sbin/ensure-busybox-floor \
+  && /usr/local/sbin/ensure-busybox-floor
+
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS production
+
+COPY --from=busybox-floor /out/ /tmp/busybox-floor/
+
+# Pull distro updates, then install the rebuilt busybox packages when the
+# aports rebuild ran. Fail the image build if either package is still below
+# 1.38.0-r13. `apk info -v <pkg>` prints metadata; the version check uses
+# `apk list --installed`.
+RUN apk upgrade --no-cache \
+  && apk upgrade --no-cache busybox busybox-binsh \
+  && if ls /tmp/busybox-floor/busybox-[0-9]*.apk >/dev/null 2>&1; then \
+       for key in /tmp/busybox-floor/*.rsa.pub; do \
+         cp "$key" /etc/apk/keys/; \
+       done; \
+       apk add --no-cache /tmp/busybox-floor/busybox-[0-9]*.apk /tmp/busybox-floor/busybox-binsh-*.apk; \
+       for key in /tmp/busybox-floor/*.rsa.pub; do \
+         rm -f "/etc/apk/keys/$(basename "$key")"; \
+       done; \
+     fi \
+  && bb=$(apk list --installed busybox | awk '{ sub(/^busybox-/, "", $1); print $1; exit }') \
+  && binsh=$(apk list --installed busybox-binsh | awk '{ sub(/^busybox-binsh-/, "", $1); print $1; exit }') \
+  && echo "runtime busybox=${bb} busybox-binsh=${binsh}" \
+  && for ver in "$bb" "$binsh"; do \
+       cmp=$(apk version -t "$ver" 1.38.0-r13); \
+       if [ "$cmp" != "=" ] && [ "$cmp" != ">" ]; then \
+         echo "busybox package ${ver} is below 1.38.0-r13" >&2; \
+         exit 1; \
+       fi; \
+     done \
+  && rm -rf /tmp/busybox-floor \
   && addgroup -g 1001 -S lighthouse \
   && adduser -S lighthouse -u 1001 -G lighthouse
 

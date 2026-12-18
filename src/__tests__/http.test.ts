@@ -221,7 +221,13 @@ describe('HTTP /health and /mcp auth', () => {
     const listBody = (await listed.json()) as RpcResult;
     const names = (listBody.result.tools ?? []).map((t) => t.name);
     expect(names).toContain('lighthouse_list_tenants');
+    expect(names).toContain('lighthouse_list_management_templates');
+    expect(names).toContain('lighthouse_list_cloud_pc_connections');
+    expect(names).toContain('lighthouse_list_cloud_pcs_overview');
     expect(names).not.toContain('lighthouse_list_audit_events');
     expect(names).not.toContain('lighthouse_list_my_roles');
+    expect(names).not.toContain('lighthouse_list_tenants_customized_information');
+    expect(names).not.toContain('lighthouse_list_cloud_pc_devices');
+    expect(names).not.toContain('lighthouse_list_management_action_deployment_statuses');
   });
 });

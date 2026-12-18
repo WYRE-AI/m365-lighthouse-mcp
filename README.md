@@ -11,7 +11,7 @@ Proposed Conduit catalog slug: **`m365-lighthouse`**. Delegated scope: **`Manage
 - **24 GET tools** under `lighthouse_*` mapping 1:1 to documented managedTenants relationships / list-get operations.
 - **No write, update, or action tools** (no tag/group mutations, no management-action apply).
 - Tool tiers are recorded in [`tiers/m365-lighthouse-tool-tiers.json`](tiers/m365-lighthouse-tool-tiers.json) and in the table below. `admin` means sensitive GET posture only — still no write tools.
-- Classification: **hand** (2026-12-18). Cloudflare Workers AI Clef (`@cf/cloudflare/clef`) was not reachable here (no Cloudflare account credentials). Rule used: **read** = non-sensitive reads; **admin** = writes, destructive ops, and reads returning sensitive data (tenant users, security/identity posture, credentials, PII). Every tool has an explicit tier; nothing is left unclassified or defaulted to admin-only.
+- Classification: **hand** (2026-12-18). Cloudflare Workers AI Clef (`@cf/cloudflare/clef`) was not reachable here (no Cloudflare account credentials). Rule used: **read** = non-sensitive reads; **admin** = writes, destructive ops, and reads returning sensitive data (tenant users, security/identity posture, credentials, PII, MSP private notes, device-to-user mapping, per-tenant baseline gaps). Every tool has an explicit tier; nothing is left unclassified or defaulted to admin-only. Current map: **11 read**, **13 admin**.
 
 ## Auth
 
@@ -35,7 +35,7 @@ In gateway mode, **`X-Conduit-Tool-Tiers` is required** on every `/mcp` request 
 | `lighthouse_list_tenant_groups` | read | `GET .../tenantGroups` |
 | `lighthouse_list_tenant_tags` | read | `GET .../tenantTags` |
 | `lighthouse_list_tenants_detailed_information` | read | `GET .../tenantsDetailedInformation` |
-| `lighthouse_list_tenants_customized_information` | read | `GET .../tenantsCustomizedInformation` |
+| `lighthouse_list_tenants_customized_information` | admin | `GET .../tenantsCustomizedInformation` |
 | `lighthouse_list_my_roles` | admin | `GET .../myRoles` |
 | `lighthouse_list_tenant_usage` | read | `GET .../tenantUsage` |
 | `lighthouse_list_aggregated_policy_compliances` | admin | `GET .../aggregatedPolicyCompliances` |
@@ -43,12 +43,12 @@ In gateway mode, **`X-Conduit-Tool-Tiers` is required** on every `/mcp` request 
 | `lighthouse_list_managed_device_compliances` | admin | `GET .../managedDeviceCompliances` |
 | `lighthouse_list_managed_device_compliance_trends` | admin | `GET .../managedDeviceComplianceTrends` |
 | `lighthouse_list_cloud_pc_connections` | read | `GET .../cloudPcConnections` |
-| `lighthouse_list_cloud_pc_devices` | read | `GET .../cloudPcDevices` |
+| `lighthouse_list_cloud_pc_devices` | admin | `GET .../cloudPcDevices` |
 | `lighthouse_list_cloud_pcs_overview` | read | `GET .../cloudPcsOverview` |
 | `lighthouse_list_management_templates` | read | `GET .../managementTemplates` |
 | `lighthouse_list_management_intents` | read | `GET .../managementIntents` |
 | `lighthouse_list_management_actions` | read | `GET .../managementActions` |
-| `lighthouse_list_management_action_deployment_statuses` | read | `GET .../managementActionTenantDeploymentStatuses` |
+| `lighthouse_list_management_action_deployment_statuses` | admin | `GET .../managementActionTenantDeploymentStatuses` |
 | `lighthouse_list_credential_user_registrations_summaries` | admin | `GET .../credentialUserRegistrationsSummaries` |
 | `lighthouse_list_conditional_access_policy_coverages` | admin | `GET .../conditionalAccessPolicyCoverages` |
 | `lighthouse_list_windows_device_malware_states` | admin | `GET .../windowsDeviceMalwareStates` |

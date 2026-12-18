@@ -35,3 +35,45 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run smoke
+
+  # The reusable release Security Scan runs only after a push-to-main release,
+  # so pull requests never reach that Trivy job. Build the image here and scan
+  # the local tags. No registry login or repository secrets are required.
+  image-scan:
+    name: Image busybox floor and Trivy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # docker driver keeps --load images in the local daemon for the
+          # busybox check and for Trivy. QEMU still runs the arm64 build.
+          driver: docker
+      - name: Build and check busybox on amd64 and arm64
+        run: |
+          set -euo pipefail
+          chmod +x scripts/check-image-busybox.sh
+          for platform in linux/amd64 linux/arm64; do
+            arch=${platform#linux/}
+            docker buildx build --platform "$platform" --load -t "m365-lighthouse:${arch}" .
+            scripts/check-image-busybox.sh "m365-lighthouse:${arch}" "$platform"
+          done
+      - name: Trivy scan amd64 image
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          image-ref: m365-lighthouse:amd64
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Trivy scan arm64 image
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          image-ref: m365-lighthouse:arm64
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'

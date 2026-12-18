@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_TIERS,
@@ -9,8 +12,14 @@ import {
 import { ALL_TOOL_DEFS } from '../tools/index.js';
 import { ADMIN_TOOLS, READ_TOOLS } from './helpers.js';
 
+const TIERS_JSON = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../tiers/m365-lighthouse-tool-tiers.json'), 'utf8'),
+) as { tools: Array<{ name: string; declared_tier: string }> };
+
 describe('hand-classified runtime tiers', () => {
   it('assigns every tool an explicit tier and never leaves one unclassified', () => {
+    expect(READ_TOOLS).toHaveLength(11);
+    expect(ADMIN_TOOLS).toHaveLength(13);
     expect(ALL_TOOL_DEFS).toHaveLength(READ_TOOLS.length + ADMIN_TOOLS.length);
     const byName = new Map(ALL_TOOL_DEFS.map((d) => [d.tool.name, d.tier]));
     for (const name of READ_TOOLS) expect(byName.get(name), name).toBe('read');
@@ -18,6 +27,9 @@ describe('hand-classified runtime tiers', () => {
     for (const d of ALL_TOOL_DEFS) {
       expect(['read', 'admin'], d.tool.name).toContain(d.tier);
     }
+    const declared = new Map(TIERS_JSON.tools.map((t) => [t.name, t.declared_tier]));
+    expect(declared.size).toBe(ALL_TOOL_DEFS.length);
+    for (const d of ALL_TOOL_DEFS) expect(declared.get(d.tool.name), d.tool.name).toBe(d.tier);
   });
 
   it('keeps security/identity/credential/audit tools off the read tier', () => {

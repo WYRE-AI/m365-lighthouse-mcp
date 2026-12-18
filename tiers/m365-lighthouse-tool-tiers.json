@@ -40,7 +40,8 @@
       "name": "lighthouse_list_tenants_customized_information",
       "description": "List customized tenant-level information across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantsCustomizedInformation",
-      "declared_tier": "read"
+      "declared_tier": "admin",
+      "note": "MSP private notes and customer contacts."
     },
     {
       "name": "lighthouse_list_my_roles",
@@ -93,7 +94,8 @@
       "name": "lighthouse_list_cloud_pc_devices",
       "description": "List Cloud PC devices across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcDevices",
-      "declared_tier": "read"
+      "declared_tier": "admin",
+      "note": "UPN-to-device mapping."
     },
     {
       "name": "lighthouse_list_cloud_pcs_overview",
@@ -123,7 +125,8 @@
       "name": "lighthouse_list_management_action_deployment_statuses",
       "description": "List tenant-level management action deployment statuses across managed tenants.",
       "endpoint": "GET /beta/tenantRelationships/managedTenants/managementActionTenantDeploymentStatuses",
-      "declared_tier": "read"
+      "declared_tier": "admin",
+      "note": "Per-tenant security-baseline gaps."
     },
     {
       "name": "lighthouse_list_credential_user_registrations_summaries",

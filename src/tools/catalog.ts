@@ -175,6 +175,7 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'tenantsCustomizedInformation',
     'List customized tenant-level information across managed tenants.',
     '/tenantsCustomizedInformation',
+    'admin',
   ),
   listTool(
     'lighthouse_list_my_roles',
@@ -223,6 +224,7 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'cloudPcDevices',
     'List Cloud PC devices across managed tenants.',
     '/cloudPcDevices',
+    'admin',
   ),
   listTool(
     'lighthouse_list_cloud_pcs_overview',
@@ -253,6 +255,7 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     'managementActionTenantDeploymentStatuses',
     'List tenant-level management action deployment statuses across managed tenants.',
     '/managementActionTenantDeploymentStatuses',
+    'admin',
   ),
   listTool(
     'lighthouse_list_credential_user_registrations_summaries',
