@@ -1,0 +1,169 @@
+{
+  "vendor": "m365-lighthouse",
+  "pr": "https://github.com/WYRE-AI/m365-lighthouse-mcp/pull/1",
+  "status": "hand-classified",
+  "source": "hand (Cloudflare Workers AI Clef @cf/cloudflare/clef was not reachable — no CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN in this environment)",
+  "classified_at": "2026-12-18",
+  "method": "Rule: read = non-sensitive reads; admin = writes, destructive ops, and reads returning sensitive data (tenant users, security/identity posture, credentials, PII). All tools remain Graph GET only (no writes). Runtime ToolDef.tier matches declared_tier. Never default unclassified tools to admin; every tool is listed explicitly.",
+  "tools": [
+    {
+      "name": "lighthouse_list_tenants",
+      "description": "List tenants associated with the MSP managing entity in Microsoft 365 Lighthouse.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenants",
+      "declared_tier": "admin",
+      "note": "Same tenant objects as lighthouse_get_tenant; tenantStatusInformation can return onboarding/offboarding account identifiers and delegated-admin status."
+    },
+    {
+      "name": "lighthouse_get_tenant",
+      "description": "Get one managed tenant by id.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenants/{tenantId}",
+      "declared_tier": "admin",
+      "note": "tenantStatusInformation can return onboarding/offboarding account identifiers and delegated-admin status."
+    },
+    {
+      "name": "lighthouse_list_tenant_groups",
+      "description": "List logical groupings of managed tenants used by Lighthouse.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantGroups",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_tenant_tags",
+      "description": "List tenant tags across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantTags",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_tenants_detailed_information",
+      "description": "List detailed tenant-level information across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantsDetailedInformation",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_tenants_customized_information",
+      "description": "List customized tenant-level information across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantsCustomizedInformation",
+      "declared_tier": "admin",
+      "note": "MSP private notes and customer contacts."
+    },
+    {
+      "name": "lighthouse_list_my_roles",
+      "description": "List role assignments for the signed-in user across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/myRoles",
+      "declared_tier": "admin",
+      "note": "Identity / role posture."
+    },
+    {
+      "name": "lighthouse_list_tenant_usage",
+      "description": "List tenant usage across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/tenantUsage",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_aggregated_policy_compliances",
+      "description": "List aggregated device compliance policy views across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/aggregatedPolicyCompliances",
+      "declared_tier": "admin",
+      "note": "Security / compliance posture."
+    },
+    {
+      "name": "lighthouse_list_device_compliance_setting_summaries",
+      "description": "List device compliance policy setting state summaries across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/deviceCompliancePolicySettingStateSummaries",
+      "declared_tier": "admin",
+      "note": "Security / compliance posture."
+    },
+    {
+      "name": "lighthouse_list_managed_device_compliances",
+      "description": "List managed device compliance across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/managedDeviceCompliances",
+      "declared_tier": "admin",
+      "note": "Security / compliance posture."
+    },
+    {
+      "name": "lighthouse_list_managed_device_compliance_trends",
+      "description": "List managed device compliance trends across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/managedDeviceComplianceTrends",
+      "declared_tier": "admin",
+      "note": "Security / compliance posture."
+    },
+    {
+      "name": "lighthouse_list_cloud_pc_connections",
+      "description": "List Cloud PC connections across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcConnections",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_cloud_pc_devices",
+      "description": "List Cloud PC devices across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcDevices",
+      "declared_tier": "admin",
+      "note": "UPN-to-device mapping."
+    },
+    {
+      "name": "lighthouse_list_cloud_pcs_overview",
+      "description": "List Cloud PC overview information across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/cloudPcsOverview",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_management_templates",
+      "description": "List baseline management templates across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/managementTemplates",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_management_intents",
+      "description": "List baseline management intents across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/managementIntents",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_management_actions",
+      "description": "List baseline management actions across managed tenants (read-only inventory; no apply).",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/managementActions",
+      "declared_tier": "read"
+    },
+    {
+      "name": "lighthouse_list_management_action_deployment_statuses",
+      "description": "List tenant-level management action deployment statuses across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/managementActionTenantDeploymentStatuses",
+      "declared_tier": "admin",
+      "note": "Per-tenant security-baseline gaps."
+    },
+    {
+      "name": "lighthouse_list_credential_user_registrations_summaries",
+      "description": "List MFA/SSPR credential user registration summaries across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/credentialUserRegistrationsSummaries",
+      "declared_tier": "admin",
+      "note": "Credential / identity posture."
+    },
+    {
+      "name": "lighthouse_list_conditional_access_policy_coverages",
+      "description": "List conditional access policy coverage across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/conditionalAccessPolicyCoverages",
+      "declared_tier": "admin",
+      "note": "Security / identity posture."
+    },
+    {
+      "name": "lighthouse_list_windows_device_malware_states",
+      "description": "List Windows device malware states across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/windowsDeviceMalwareStates",
+      "declared_tier": "admin",
+      "note": "Security posture."
+    },
+    {
+      "name": "lighthouse_list_windows_protection_states",
+      "description": "List Windows protection states across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/windowsProtectionStates",
+      "declared_tier": "admin",
+      "note": "Security posture."
+    },
+    {
+      "name": "lighthouse_list_audit_events",
+      "description": "List audit events across managed tenants.",
+      "endpoint": "GET /beta/tenantRelationships/managedTenants/auditEvents",
+      "declared_tier": "admin",
+      "note": "Audit / sensitive operational history."
+    }
+  ]
+}
