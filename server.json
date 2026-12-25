@@ -1,0 +1,60 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.WYRE-AI/m365-lighthouse-mcp",
+  "title": "Microsoft 365 Lighthouse",
+  "description": "Read-only MCP server for Microsoft 365 Lighthouse (Graph beta managedTenants).",
+  "repository": {
+    "url": "https://github.com/WYRE-AI/m365-lighthouse-mcp",
+    "source": "github"
+  },
+  "version": "0.0.0",
+  "websiteUrl": "https://github.com/WYRE-AI/m365-lighthouse-mcp",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/wyre-ai/m365-lighthouse-mcp:0.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "M365_LIGHTHOUSE_ACCESS_TOKEN",
+          "description": "Microsoft Graph delegated access token for the MSP managing tenant (ManagedTenants.Read.All). Short-lived; not refreshed.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "M365_LIGHTHOUSE_TOOL_TIERS",
+          "description": "Comma-separated tool tiers: read, admin. Default read,admin. X-Conduit-Tool-Tiers can only narrow this set.",
+          "isRequired": false,
+          "default": "read,admin",
+          "format": "string"
+        },
+        {
+          "name": "MCP_TRANSPORT",
+          "description": "Set to 'stdio' for local CLI use; the image defaults to 'http' for gateway hosting.",
+          "isRequired": true,
+          "default": "stdio",
+          "format": "string",
+          "value": "stdio"
+        },
+        {
+          "name": "AUTH_MODE",
+          "description": "Credential source: 'env' reads M365_LIGHTHOUSE_ACCESS_TOKEN locally; 'gateway' expects X-M365-Lighthouse-Access-Token from the WYRE MCP Gateway.",
+          "isRequired": true,
+          "default": "env",
+          "format": "string",
+          "value": "env"
+        },
+        {
+          "name": "LOG_LEVEL",
+          "description": "Log verbosity: debug, info, warn, error",
+          "isRequired": false,
+          "default": "info",
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
